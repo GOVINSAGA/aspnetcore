@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System.Diagnostics;
+using Microsoft.AspNetCore.Components.Forms.ClientValidation;
 using Microsoft.AspNetCore.Components.Forms.Mapping;
 using Microsoft.AspNetCore.Components.Rendering;
 
@@ -168,6 +169,9 @@ public class EditForm : ComponentBase
         builder.AddComponentParameter(7, "IsFixed", true);
         builder.AddComponentParameter(8, "Value", _editContext);
         builder.AddComponentParameter(9, "ChildContent", ChildContent?.Invoke(_editContext));
+        builder.CloseComponent();
+
+        builder.OpenComponent<ClientValidationData>(10);
         builder.CloseComponent();
 
         builder.CloseElement();

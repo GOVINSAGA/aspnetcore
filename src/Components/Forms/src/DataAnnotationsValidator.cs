@@ -38,13 +38,9 @@ public class DataAnnotationsValidator : ComponentBase, IDisposable
         _subscriptions = CurrentEditContext.EnableDataAnnotationsValidation(ServiceProvider);
         _originalEditContext = CurrentEditContext;
 
-        // Enable client-side validation only in static SSR context.
-        // AssignedRenderMode is null when rendering statically (no interactive mode assigned).
-        if (EnableClientValidation && AssignedRenderMode is null)
+        if (EnableClientValidation)
         {
-            if (ServiceProvider.GetService(typeof(IClientValidationService)) is { } service)
-            {
-                CurrentEditContext.Properties[typeof(IClientValidationService)] = service;
+            CurrentEditContext.Properties[typeof(ClientValidationMarker)] = ClientValidationMarker.Instance;
             }
         }
     }
@@ -74,8 +70,7 @@ public class DataAnnotationsValidator : ComponentBase, IDisposable
         _subscriptions?.Dispose();
         _subscriptions = null;
 
-        // Clean up the client validation service reference from EditContext
-        CurrentEditContext?.Properties.Remove(typeof(IClientValidationService));
+        CurrentEditContext?.Properties.Remove(typeof(ClientValidationMarker));
 
         Dispose(disposing: true);
     }
