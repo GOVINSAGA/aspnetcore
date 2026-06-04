@@ -1174,10 +1174,10 @@ public class SignInManager<TUser> where TUser : class
     /// <param name="userId">The user whose is logging in via 2fa.</param>
     /// <param name="loginProvider">The 2fa provider.</param>
     /// <returns>A <see cref="ClaimsPrincipal"/> containing the user 2fa information.</returns>
-    internal static ClaimsPrincipal StoreTwoFactorInfo(string userId, string? loginProvider)
+    internal ClaimsPrincipal StoreTwoFactorInfo(string userId, string? loginProvider)
     {
         var identity = new ClaimsIdentity(IdentityConstants.TwoFactorUserIdScheme);
-        identity.AddClaim(new Claim(ClaimTypes.Name, userId));
+        identity.AddClaim(new Claim(UserManager.Options.ClaimsIdentity.UserIdClaimType, userId));
         if (loginProvider != null)
         {
             identity.AddClaim(new Claim(ClaimTypes.AuthenticationMethod, loginProvider));
@@ -1272,7 +1272,7 @@ public class SignInManager<TUser> where TUser : class
             return null;
         }
 
-        var userId = result.Principal.FindFirstValue(ClaimTypes.Name);
+        var userId = UserManager.GetUserId(result.Principal) ?? result.Principal.FindFirstValue(ClaimTypes.Name);
         if (userId == null)
         {
             return null;
